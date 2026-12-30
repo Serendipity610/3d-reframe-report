@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reframe Lab · 构图模糊实验室</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><i data-icon="ScanLine"></i>Reframe <span>Lab</span></div>
+  <span class="headerNote">构图模糊实验室</span>
+  <div class="spacer"></div>
+  <button id="guide"><i data-icon="CircleHelp"></i><span>算法说明</span></button>
+  <button id="reset"><i data-icon="RotateCcw"></i><span>全部重置</span></button>
+  <button id="export" class="primary"><i data-icon="Download"></i>导出 PNG</button>
+</header>
+<main>
+  <section id="studio">
+    <nav>
+      <div class="tools">
+        <button id="move" title="拖动画面调整视角" class="icon active"><i data-icon="Move"></i></button>
+        <button id="brush" title="涂抹主体保护区"><i data-icon="Brush"></i><span>保护画笔</span></button>
+      </div>
+      <div id="modes" class="seg">
+        <button data-mode="0" class="selected">效果</button>
+        <button data-mode="1">分屏对比</button>
+        <button data-mode="2">蒙版</button>
+      </div>
+      <div class="tools right">
+        <button id="eye" title="按住查看原图（空格）" class="icon"><i data-icon="Eye"></i></button>
+        <button id="grid" title="显示或隐藏三分线" class="icon"><i data-icon="Grid3X3"></i></button>
+        <button id="full" title="切换大图模式" class="icon"><i data-icon="Maximize"></i></button>
+      </div>
+    </nav>
+    <div id="stage">
+      <div id="photo">
+        <canvas id="screen" tabindex="0" aria-label="效果画布。拖动调整视角，滚轮缩放，双击回正"></canvas>
+        <div id="guides" hidden></div>
+        <div id="cursor" hidden></div>
+        <div id="divider" hidden><button class="icon" title="拖动分割线"><i data-icon="ChevronsLeftRight"></i></button></div>
+        <div class="label" id="leftLabel" hidden>原图</div>
+        <div class="label" id="rightLabel" hidden>效果</div>
+      </div>
+      <div id="painting" class="floating" hidden>
+        <button id="erase" title="切换擦除"><i data-icon="Eraser"></i>擦除</button>
+        <label>笔径 <input id="size" type="range" min="6" max="180" value="68"></label>
+        <button id="clear">清空</button><button id="done">完成</button>
+      </div>
+      <div id="maskKey" class="floating" hidden><b>处理区</b><b>保护区</b><button id="rawMask">黑白权重</button></div>
+    </div>
+    <div class="below">
+      <div class="hint"><i data-icon="MousePointer2"></i><span id="hint">拖动调整视角 · 滚轮缩放</span></div>
+      <div id="zoomTools" class="tools">
+        <button class="icon" id="minus" title="缩小"><i data-icon="Minus"></i></button>
+        <output id="zoom">100%</output>
+        <button class="icon" id="plus" title="放大"><i data-icon="Plus"></i></button>
+        <button class="icon" id="center" title="视角回正"><i data-icon="Scan"></i></button>
+      </div>
+      <span class="resolution" id="dimensions"></span>
+    </div>
+    <footer>
+      <div id="strip"></div>
+      <button class="upload" id="open"><i data-icon="ImagePlus"></i>导入图片</button>
+      <input id="file" type="file" accept="image/*" hidden>
+    </footer>
+  </section>
+  <aside>
+    <div class="fixed">
+      <div class="row"><h1>效果参数</h1><button id="restore" title="恢复当前预设参数"><i data-icon="RotateCcw"></i>恢复预设</button></div>
+      <div id="presets" class="seg">
+        <button class="selected">构图预览</button><button>构图处理</button><button>扩展占位</button><button>扩展加载</button>
+      </div>
+    </div>
+    <div id="settings"></div>
+    <section id="playback">
+      <div class="row">
+        <button class="icon play" id="play" title="暂停或继续动画"><i data-icon="Pause"></i></button>
+        <button class="icon" id="replay" title="从头播放过渡"><i data-icon="RefreshCcw"></i></button>
+        <select id="curve" aria-label="效果曲线"><option value="in">渐入</option><option value="out">渐出</option></select>
+        <output id="progress"></output>
+      </div>
+      <input id="timeline" aria-label="手动调整过渡进度" type="range" min="0" max="1" step=".001" value="1">
+    </section>
+  </aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="info">
+<div class="row"><h2>如何验证模糊效果</h2><button id="close" class="icon" title="关闭"><i data-icon="X"></i></button></div>
+<p>这个独立实验用 WebGL 2 模拟构图时的边缘效果。内置测试图由浏览器生成。图像只在本机处理。</p>
+<h3>先观察边缘</h3>
+<p>拖动照片或缩小画面，让边缘露出。选择“分屏对比”查看同一视角的清晰底图与处理结果。按住眼睛或空格可查看未变换的原图。双击画面回正。</p>
+<h3>分别验证两种状态</h3>
+<p>构图预览的半径为 10，色散为 −80，扰动为 0。处理状态的半径为 24，色散为 0，扰动为 1。试试暂停动画后拖动时间轴。渐入到 70% 时，进度 p 约为 1.083。时长为 0 时直接到终点，仍可手动定位。</p>
+<h3>着色与遮罩</h3>
+<p>着色器用镜像延伸、双路值噪声和径向 RGB 偏移取色，再做饱和度与幂变换。画笔绘制语义保护区。在“蒙版”中，紫色代表处理权重，绿色代表保护区。黑白模式中白色表示效果最强。</p>
+<p>“合成与验证”可切换局部、全图或渲染器合成。渲染器模式以处理区的反相为 M、保护区为 S，按 F × (M + S − M × S) 恢复底图，F 为边带衰减。这里的输入约定是实验假设。</p>
+<h3>复刻范围</h3>
+<p>照片用二维透视变换模拟视角，不估计场景深度，也不生成缺失内容。处理区域按图像边界构造，保护区由画笔提供。实际的蒙版来源、网格参数用途、滤镜执行顺序及半径到 σ 的换算尚未实测。标有“模拟”的控件用于比较这些假设。</p>
+<p>每组调参单独保留。导出保存当前画布，包含分屏或蒙版效果，不含工具栏与辅助线。</p>
+</dialog>
+<script src="./icons.js"></script>
+<script src="./patterns.js"></script>
+<script src="./renderer.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

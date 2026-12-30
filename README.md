@@ -2,7 +2,9 @@
 
 移动照片视角时，画面边缘为什么先变模糊，确认构图后又能恢复细节？这个仓库用两篇中文研究笔记和一个可离线运行的 WebGL 2 实验，分别解释预览、缺口处理和最终补图。
 
-[端到端分析](docs/report.md) · [模糊效果与参数](docs/blur-effect-report.md) · [Demo 源码](demo/) · [浏览器回归测试](tests/smoke.cjs)
+[演示文稿（PPTX，24 页）](docs/Reframe.pptx) · [端到端分析](docs/report.md) · [模糊效果与参数](docs/blur-effect-report.md) · [Demo 源码](demo/) · [浏览器回归测试](tests/smoke.cjs)
+
+演示文稿中的效果图由 Reframe Lab 生成，用于说明边缘处理原理，未使用原生功能截图。
 
 ## 运行 Demo
 

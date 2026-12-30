@@ -1,0 +1,17 @@
+.DS_Store
+node_modules/
+.env*
+*.pem
+*.key
+*.log
+*.png
+*.jpg
+*.jpeg
+*.heic
+*.mov
+*.zip
+*.asm
+*.ll
+*.metallib
+*.dylib
+*.mlmodel*
